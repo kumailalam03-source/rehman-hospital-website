@@ -1572,7 +1572,33 @@ window.REHMAN_HOSPITAL_DOCTORS = [
     profileModal.hidden=false;document.body.style.overflow='hidden';
   };
   if(doctorGrid)doctorGrid.addEventListener('click',event=>{const card=event.target.closest('[data-doctor-index]');if(card)openDoctorProfile(doctors[Number(card.dataset.doctorIndex)]);});
-  if(profileModal)profileModal.addEventListener('click',event=>{if(event.target.closest('[data-close-doctor-profile]'))closeDoctorProfile();const book=event.target.closest('[data-book-doctor]');if(book){event.preventDefault();const requested=book.getAttribute('data-book-doctor');const chosenDoctor=doctors.find(doctor=>doctor.name===requested);closeDoctorProfile();const departmentSelect=document.getElementById('department');const doctorSelect=document.getElementById('appointmentDoctor');if(chosenDoctor&&departmentSelect&&doctorSelect){departmentSelect.value=chosenDoctor.department;departmentSelect.dispatchEvent(new Event('change',{bubbles:true}));doctorSelect.value=chosenDoctor.name;doctorSelect.dispatchEvent(new Event('change',{bubbles:true}));}const target=document.getElementById('appointment');if(target)target.scrollIntoView({behavior:'smooth',block:'start'});}});
+  if(profileModal)profileModal.addEventListener('click',event=>{
+    if(event.target.closest('[data-close-doctor-profile]'))closeDoctorProfile();
+    const book=event.target.closest('[data-book-doctor]');
+    if(!book)return;
+    event.preventDefault();
+    const requested=book.getAttribute('data-book-doctor');
+    const chosenDoctor=doctors.find(doctor=>doctor.name===requested);
+    closeDoctorProfile();
+
+    const appointmentDetails=document.getElementById('appointmentDetails');
+    const departmentSelect=document.getElementById('department');
+    const doctorSelect=document.getElementById('appointmentDoctor');
+
+    // Open the form only for a doctor-profile booking. It stays closed on normal visits.
+    if(appointmentDetails)appointmentDetails.open=true;
+
+    // Populate doctors after choosing the department, then select the requested doctor.
+    if(chosenDoctor&&departmentSelect&&doctorSelect){
+      departmentSelect.value=chosenDoctor.department;
+      departmentSelect.dispatchEvent(new Event('change',{bubbles:true}));
+      doctorSelect.value=chosenDoctor.name;
+      doctorSelect.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+
+    const target=document.getElementById('appointment');
+    if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+  });
   document.addEventListener('keydown',event=>{if(event.key==='Escape')closeDoctorProfile();});
 
   const year=document.getElementById('year');

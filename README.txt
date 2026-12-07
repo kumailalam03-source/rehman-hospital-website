@@ -22,3 +22,8 @@ Important:
 - Do not delete the Google verification file.
 - This ZIP does not itself deploy the website or submit URLs to Google.
 - Google indexing is not instant or guaranteed.
+
+Mobile CEO welcome-screen fix:
+- Hides the main website header/navigation (including the hamburger button) while the CEO welcome screen is active.
+- Keeps the "Enter Main Website" button visible and unobstructed.
+- After entering the main website, the normal mobile hamburger menu is available.

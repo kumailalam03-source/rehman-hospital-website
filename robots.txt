@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://rehman-general-surgical-hospital.vercel.app/sitemap.xml
+Sitemap: https://rehman-hospital-website.vercel.app/sitemap.xml

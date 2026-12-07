@@ -1035,3 +1035,11 @@ body.logo-flight-running{overflow:hidden}
     left:auto!important;
   }
 }
+
+
+/* CEO welcome screen: hide the mobile menu toggle until the visitor enters. */
+body.ceo-welcome-open .mobile-toggle {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}

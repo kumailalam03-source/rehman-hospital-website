@@ -396,198 +396,50 @@ window.REHMAN_HOSPITAL_DOCTORS = [
 </script>
 <script>
 (function(){
-  const ceo=document.getElementById('page-ceo-message');
-  const enter=ceo&&ceo.querySelectorAll('.ceo-enter, .ceo-enter-top');
-  const header=document.querySelector('.header');
-  const logo=header&&header.querySelector('.brand img');
-  const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  'use strict';
+  const ceo = document.getElementById('page-ceo-message');
+  const nav = document.getElementById('mainNav');
+  const enterButtons = ceo ? ceo.querySelectorAll('.ceo-enter, .ceo-enter-top') : [];
 
-  // Keep the welcome message as the opening screen on every fresh visit.
-  if(ceo){
+  // Keep the CEO welcome screen as the opening view.
+  if (ceo) {
     document.body.classList.add('ceo-welcome-open');
     ceo.classList.remove('ceo-dismissed');
-    document.title='CEO Message | Rehman General & Surgical Hospital Swat';
+    document.title = 'CEO Message | Rehman General & Surgical Hospital Swat';
   }
 
-  const sections=[...document.querySelectorAll('main .hero[id],main section[id]')];
-  const navLinks=[...(nav?nav.querySelectorAll('a[href^="#"]'):[])];
-  const sectionForHref={
-    '#home':'home','#about':'about','#doctors':'doctors','#departments':'departments',
-    '#facilities':'facilities','#appointment':'appointment','#location':'location','#faqs':'faqs'
-  };
-  if('IntersectionObserver' in window){
-    const observer=new IntersectionObserver(entries=>{
-      entries.forEach(entry=>{
-        if(!entry.isIntersecting)return;
-        navLinks.forEach(link=>{
-          const active=sectionForHref[link.getAttribute('href')]===entry.target.id;
-          link.classList.toggle('active',active);
-          if(active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');
-        });
-      });
-    },{rootMargin:'-25% 0px -62% 0px',threshold:0});
-    sections.forEach(section=>observer.observe(section));
-  }
-
-  const finishWelcome=()=>{
-    if(ceo)ceo.classList.add('ceo-dismissed');
-    document.body.classList.remove('ceo-welcome-open','ceo-entering');
-    document.title='Rehman General & Surgical Hospital Swat | Hospital in Kabal';
-    window.scrollTo({top:0,behavior:'instant'});
-  };
-
-
-  if(nav){
-    nav.querySelectorAll('a[href="#home"]').forEach(link=>link.addEventListener('click',event=>{
-      if(document.body.classList.contains('ceo-welcome-open')){
-        event.preventDefault();
-        finishWelcome();
-      }
-    }));
-  }
-
-  if(enter&&enter.length){
-    let running=false;
-    enter.forEach(button=>button.addEventListener('click',event=>{
+  function enterMainWebsite(event) {
+    if (event) {
       event.preventDefault();
-      if(running)return;
-      running=true;
-      if(!logo||reduce){finishWelcome();return;}
-      document.body.classList.add('ceo-entering');
-      const rect=logo.getBoundingClientRect();
-      const flyerLayer=document.createElement('div');
-      flyerLayer.className='logo-flight-overlay';
-      const flyer=document.createElement('img');
-      flyer.src=logo.currentSrc||logo.src;
-      flyer.alt='Hospital circular logo symbol';
-      flyerLayer.appendChild(flyer);
-      document.body.appendChild(flyerLayer);
-
-      // One circular emblem: hero-sized first, a quick spring settle, then dock into the header.
-      const size=180;
-      const startX=(innerWidth-size)/2;
-      const startY=(innerHeight-size)/2;
-      const endX=rect.left+rect.width/2-size/2;
-      const endY=rect.top+rect.height/2-size/2;
-      const dockScale=Math.min(rect.width,rect.height)/size;
-
-      const entrance=flyer.animate([
-        {transform:`translate3d(${startX}px,${startY}px,0) scale(1.28)`,opacity:0},
-        {transform:`translate3d(${startX}px,${startY}px,0) scale(1.28)`,opacity:1}
-      ],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
-
-      entrance.onfinish=()=>{
-        const settle=flyer.animate([
-          {transform:`translate3d(${startX}px,${startY}px,0) scale(1.28)`},
-          {transform:`translate3d(${startX}px,${startY+9}px,0) scale(.78)`,offset:.55},
-          {transform:`translate3d(${startX}px,${startY-7}px,0) scale(.86)`,offset:.78},
-          {transform:`translate3d(${startX}px,${startY}px,0) scale(.80)`}
-        ],{duration:360,easing:'cubic-bezier(.22,.75,.25,1)',fill:'forwards'});
-        settle.onfinish=()=>{
-          const fly=flyer.animate([
-            {transform:`translate3d(${startX}px,${startY}px,0) scale(.80)`},
-            {transform:`translate3d(${endX}px,${endY}px,0) scale(${dockScale})`}
-          ],{duration:520,easing:'cubic-bezier(.18,.78,.18,1)',fill:'forwards'});
-          fly.onfinish=()=>{
-            flyerLayer.remove();
-            // The real circularly-cropped header emblem appears in the exact dock position.
-            finishWelcome();
-          };
-        };
-      };
-      window.setTimeout(()=>{
-        if(document.body.contains(flyerLayer)){flyerLayer.remove();finishWelcome();}
-      },1350);
-    }));
-  }else{
-    finishWelcome();
-  }
-
-  // Add verified doctor records to this array when the hospital supplies their files.
-  // Supported fields: name, department, photo, degrees, experience, specialties, about.
-  // Dr. Ishrat Ishaq has a hospital-supplied consultation schedule.
-  const doctors = (window.REHMAN_HOSPITAL_DOCTORS || []).slice();
-  const deptOrder=[];doctors.forEach(d=>{if(d.department&&!deptOrder.includes(d.department))deptOrder.push(d.department);});
-  doctors.sort((a,b)=>deptOrder.indexOf(a.department)-deptOrder.indexOf(b.department));
-  const doctorGrid=document.getElementById('doctorDirectoryGrid');
-  const rosterNote=document.getElementById('doctorRosterNote');
-  const profileModal=document.getElementById('doctorProfileModal');
-  const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  const avatarSvg='<svg viewBox="0 0 24 24" width="46%" height="46%" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.8 21c.6-4.6 3.8-7 8.2-7s7.6 2.4 8.2 7z"/></svg>';
-  const initialsOf=name=>String(name).replace(/^dr\.?\s+/i,'').split(/\s+/).slice(0,2).map(part=>part[0]).join('').toUpperCase();
-  const renderDoctors=(filter)=>{
-    doctorGrid.innerHTML=doctors.map((doctor,index)=>{
-      const name=String(doctor.name||'').trim(),department=String(doctor.department||'').trim();
-      if(!name||!department)return '';
-      if(filter&&filter!=='all'&&department!==filter)return '';
-      const photo=doctor.photo?`<img src="${esc(doctor.photo)}" alt="${esc(name)}" loading="lazy">`:`<span class="doctor-profile-avatar" aria-hidden="true">${avatarSvg}</span>`;
-      const title=doctor.title?`<p class="doctor-card-title">${esc(doctor.title)}</p>`:'';
-      return `<button class="doctor-profile-card" type="button" data-doctor-index="${index}" aria-label="View profile of ${esc(name)}">${photo}<span><h3>${esc(name)}</h3><p class="doctor-card-dept">${esc(department)}</p>${title}<p><strong>View Profile →</strong></p></span></button>`;
-    }).join('');
-  };
-  if(doctorGrid&&doctors.length){
-    if(rosterNote)rosterNote.hidden=true;
-    const filterBar=document.createElement('div');
-    filterBar.className='doctor-filter-bar';filterBar.setAttribute('role','group');filterBar.setAttribute('aria-label','Filter doctors by department');
-    filterBar.innerHTML=['all'].concat(deptOrder).map((d,i)=>`<button type="button" class="doctor-filter-chip${i===0?' active':''}" data-doctor-filter="${esc(d)}" aria-pressed="${i===0}">${d==='all'?'All Departments':esc(d)}</button>`).join('');
-    doctorGrid.parentNode.insertBefore(filterBar,doctorGrid);
-    filterBar.addEventListener('click',event=>{const chip=event.target.closest('[data-doctor-filter]');if(!chip)return;filterBar.querySelectorAll('.doctor-filter-chip').forEach(c=>{const on=c===chip;c.classList.toggle('active',on);c.setAttribute('aria-pressed',String(on));});renderDoctors(chip.dataset.doctorFilter);});
-    renderDoctors('all');
-  }
-  const closeDoctorProfile=()=>{if(profileModal){profileModal.hidden=true;document.body.style.overflow='';}};
-  const openDoctorProfile=(doctor)=>{
-    if(!profileModal||!doctor)return;
-    const name=String(doctor.name||'Doctor');const titleEl=document.getElementById('doctorProfileTitle');if(titleEl){titleEl.textContent=doctor.title||'';titleEl.style.display=doctor.title?'block':'none';}
-    const department=String(doctor.department||'');
-    const photo=document.getElementById('doctorProfilePhoto');
-    const initials=document.getElementById('doctorProfileInitials');
-    document.getElementById('doctorProfileName').textContent=name;
-    document.getElementById('doctorProfileDepartment').textContent=department;
-    if(photo){photo.src=doctor.photo||'';photo.alt=name+' profile photograph';photo.style.display=doctor.photo?'block':'none';}
-    if(initials){initials.innerHTML=avatarSvg;initials.style.display=doctor.photo?'none':'grid';}
-    const details=[['Qualifications / Degrees',doctor.degrees],['Specialization / Services',doctor.specialties],['Areas of Expertise',doctor.expertise],['Professional Background',doctor.background],['Experience',doctor.experience],['About',doctor.about]];
-    document.getElementById('doctorProfileDetails').innerHTML=details.filter(item=>item[1]).map(item=>`<div class="doctor-detail-row"><b>${item[0]}</b><span>${String(item[1]).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</span></div>`).join('')+(doctor.consultationHours?`<div class="doctor-schedule-note"><strong>Consultation hours</strong><br>${String(doctor.consultationHours).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>')}</div>`:'');
-    const actions=document.getElementById('doctorProfileActions');if(actions){const isIshrat=name==='Dr. Ishrat Ishaq';actions.innerHTML=`<a class="doctor-book-link" href="#appointment" data-book-doctor="${esc(name)}">Book Appointment</a><a class="doctor-call-link" href="tel:03182098083">Call: 0318 2098083</a><a class="doctor-whatsapp-link" href="https://wa.me/923182098083" target="_blank" rel="noopener noreferrer">WhatsApp Call: +92 318 2098083</a>`;}
-    profileModal.hidden=false;document.body.style.overflow='hidden';
-  };
-  if(doctorGrid)doctorGrid.addEventListener('click',event=>{const card=event.target.closest('[data-doctor-index]');if(card)openDoctorProfile(doctors[Number(card.dataset.doctorIndex)]);});
-  if(profileModal)profileModal.addEventListener('click',event=>{
-    if(event.target.closest('[data-close-doctor-profile]'))closeDoctorProfile();
-    const book=event.target.closest('[data-book-doctor]');
-    if(!book)return;
-    event.preventDefault();
-    const requested=book.getAttribute('data-book-doctor');
-    const chosenDoctor=doctors.find(doctor=>doctor.name===requested);
-    closeDoctorProfile();
-
-    const appointmentDetails=document.getElementById('appointmentDetails');
-    const departmentSelect=document.getElementById('department');
-    const doctorSelect=document.getElementById('appointmentDoctor');
-
-    // Open the form only for a doctor-profile booking. It stays closed on normal visits.
-    if(appointmentDetails)appointmentDetails.open=true;
-
-    // Populate doctors after choosing the department, then select the requested doctor.
-    if(chosenDoctor&&departmentSelect&&doctorSelect){
-      departmentSelect.value=chosenDoctor.department;
-      departmentSelect.dispatchEvent(new Event('change',{bubbles:true}));
-      doctorSelect.value=chosenDoctor.name;
-      doctorSelect.dispatchEvent(new Event('change',{bubbles:true}));
+      event.stopPropagation();
     }
+    if (!ceo) return;
 
-    const target=document.getElementById('appointment');
-    if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+    // Reveal the real website and restore normal page scrolling/navigation.
+    ceo.classList.add('ceo-dismissed');
+    document.body.classList.remove('ceo-welcome-open', 'ceo-entering');
+    document.title = 'Rehman General & Surgical Hospital Swat | Hospital in Kabal';
+
+    // Ensure the main page starts at its Home section.
+    history.replaceState(null, '', '#home');
+    window.scrollTo(0, 0);
+  }
+
+  // Both visible entry buttons use the same reliable action.
+  enterButtons.forEach(function(button) {
+    button.addEventListener('click', enterMainWebsite);
   });
-  document.addEventListener('keydown',event=>{if(event.key==='Escape')closeDoctorProfile();});
 
-  const year=document.getElementById('year');
-  if(year)year.textContent=new Date().getFullYear();
-  const back=document.getElementById('backTop');
-  if(back){
-    const update=()=>back.classList.toggle('show',window.scrollY>500);
-    window.addEventListener('scroll',update,{passive:true});
-    back.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
-    update();
+  // If Home is selected from the navigation while the welcome screen is open,
+  // dismiss the welcome screen and show the real Home section.
+  if (nav) {
+    nav.querySelectorAll('a[href="#home"]').forEach(function(link) {
+      link.addEventListener('click', function(event) {
+        if (document.body.classList.contains('ceo-welcome-open')) {
+          enterMainWebsite(event);
+        }
+      });
+    });
   }
 })();
 </script>
